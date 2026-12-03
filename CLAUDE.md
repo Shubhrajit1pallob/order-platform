@@ -167,12 +167,15 @@ Then join them into one multi-module build: root `settings.gradle` + root wrappe
 ## Day 0 (Dec 2) — done when
 
 - [x] Step 0: existing project reviewed — none exists (the given path is this empty repo). Decision: start fresh.
-- [ ] Repo skeleton above created and pushed to a public GitHub repo (MIT license)
+- [x] Repo skeleton above created and pushed to a public GitHub repo (MIT license): https://github.com/Shubhrajit1pallob/order-platform
 - [x] `./gradlew build` passes from the root (4 modules, 4 contextLoads tests green, Dec 2)
 - [x] `docker compose up` starts Postgres (+ Kafka, Kafka UI) — verified Dec 2: all healthy, DB isolation works, Kafka topic round trip OK, Kafka UI sees 1 broker
-- [ ] CI workflow runs `./gradlew build` and is green — `ci.yml` written; green only once pushed
+- [x] CI workflow runs `./gradlew build` and is green (first run on push of 1964a16: success, build job 103s)
 - [x] LICENSE (MIT) added
-- [ ] GitHub Project board: 14 issues, one per day (from the plan below); PR template with checklist
+- [x] 14 issues created, label `sprint-day`: **issue #N = Day N**, each with build, done-when and branch name `day-NN-<slug>`. Daily PR body: `Closes #N`.
+- [x] PR template: `.github/pull_request_template.md` (active once committed to `main`)
+- [x] GitHub Project board "Order Platform Sprint" (public, linked to repo), all 14 issues in Todo: https://github.com/users/Shubhrajit1pallob/projects/1
+  - Daily: move issue #N to In Progress (`gh project item-edit` or web UI) → PR with `Closes #N` → merge → card goes to Done.
 - [ ] `docs/adr/0001-why-microservices.md` written (5 lines)
 
 ## 14-day plan
