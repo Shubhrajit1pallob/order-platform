@@ -1,0 +1,43 @@
+// Shared build config for all services. Each service's build.gradle only lists its dependencies.
+// Versions: keep in step with CLAUDE.md ("Versions and stack").
+plugins {
+	id 'org.springframework.boot' version '4.0.10' apply false
+	id 'io.spring.dependency-management' version '1.1.7' apply false
+}
+
+ext {
+	set('springCloudVersion', "2025.1.5")
+}
+
+subprojects {
+	apply plugin: 'java'
+	apply plugin: 'org.springframework.boot'
+	apply plugin: 'io.spring.dependency-management'
+
+	group = 'dev.shubhrajit'
+	version = '0.0.1-SNAPSHOT'
+
+	java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(21)
+		}
+	}
+
+	repositories {
+		mavenCentral()
+	}
+
+	dependencyManagement {
+		imports {
+			mavenBom "org.springframework.cloud:spring-cloud-dependencies:${rootProject.springCloudVersion}"
+		}
+	}
+
+	dependencies {
+		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	}
+
+	tasks.named('test') {
+		useJUnitPlatform()
+	}
+}
