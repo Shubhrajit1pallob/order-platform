@@ -182,7 +182,7 @@ Then join them into one multi-module build: root `settings.gradle` + root wrappe
 
 | Day | Date | Build | Done when |
 |---|---|---|---|
-| 1 | Thu Dec 3 | Order svc skeleton, Postgres in Compose | GET /orders returns from Postgres |
+| 1 | Thu Dec 3 | Order svc skeleton, Postgres in Compose | GET /orders returns from Postgres ✅ (Dec 4: 2 seeded rows, HTTP 200) |
 | 2 | Fri Dec 4 | Order CRUD, JPA, Flyway, validation, global exception handler, springdoc | Swagger lists endpoints; bad input → clean 400 |
 | 3 | Sat Dec 5 | Auth svc: register, login, BCrypt, JWT | Login returns a signed JWT |
 | 4 | Sun Dec 6 | Gateway: routes, JWT validation, USER/ADMIN roles | No token → 401 at gateway |
