@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: order-service
+
+  # Local dev: Postgres from deploy/compose. Overridden by env vars in Docker/k8s
+  # (SPRING_DATASOURCE_URL etc.) and by Testcontainers in tests.
+  datasource:
+    url: jdbc:postgresql://localhost:5432/order_db
+    username: order_user
+    password: order
+
+  jpa:
+    hibernate:
+      ddl-auto: validate      # Flyway owns the schema; Hibernate only checks it
+    open-in-view: false       # no DB session during JSON rendering → lazy-loading/N+1 fails loudly
+
+server:
+  port: 8082                  # gateway 8080, auth 8081, order 8082, inventory 8083
+
+logging:
+  level:
+    org.hibernate.SQL: debug  # print every SQL statement (spot N+1 while learning)
