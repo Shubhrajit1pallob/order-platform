@@ -21,4 +21,16 @@ public enum OrderStatus {
   public boolean isTerminal() {
     return isTerminal;
   }
+
+  /**
+   * The order lifecycle in one place: PLACED → CONFIRMED | REJECTED | CANCELLED; nothing leaves a
+   * terminal state. The switch is exhaustive, so adding a constant without deciding its transitions
+   * is a compile error.
+   */
+  public boolean canTransitionTo(OrderStatus next) {
+    return switch (this) {
+      case PLACED -> next == CONFIRMED || next == REJECTED || next == CANCELLED;
+      case CONFIRMED, REJECTED, CANCELLED -> false;
+    };
+  }
 }

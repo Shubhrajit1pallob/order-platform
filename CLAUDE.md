@@ -14,9 +14,11 @@ Deadline: Day 1 = Thu Dec 3, 2026 · Day 14 = Wed Dec 16, 2026 · about 7 focuse
 
 ## How we work together (read this first)
 
-- I write the application code by hand (entities, repositories, services, controllers, tests). Explain, review, point out bugs and suggest approaches, but don't write those classes for me unless I explicitly ask.
-- You may create and edit: folder structure, Gradle build files, compose.yaml, Dockerfiles, CI workflows, k8s manifests, docs, and run commands.
-- Before you change or delete anything I wrote, say what and why and wait for my yes.
+- Claude writes the application code (entities, repositories, services, controllers, tests); I review it. (Changed Dec 7; Days 0–1 code was hand-written.)
+  - Work one step at a time and stop for my review before the next step; explain the role of each new file in the request flow.
+  - For each piece, add the interview angles to `docs/interview-notes.md` (question, short answer, the file that proves it).
+- You may also create and edit: folder structure, Gradle build files, compose.yaml, Dockerfiles, CI workflows, k8s manifests, docs, and run commands.
+- Before you change or delete anything I wrote by hand, say what and why and wait for my yes.
 - Keep explanations short: a few lines and a small ASCII diagram beat long text.
 - When you explain a concept, tie it to a likely interview question.
 - Be honest about what's done. Never invent metrics; resume numbers must come from real measurements (k6, test counts, coverage).
@@ -115,7 +117,10 @@ Kafka footprint: 1 topic `order-events` (key = `orderId`) + `order-events.DLT`, 
 - JUnit 5, Mockito, Testcontainers (Postgres, Kafka).
 - Docker (multi-stage builds), GitHub Actions (build, test, Trivy, push to GHCR), k3s + Argo CD, Actuator + Prometheus.
 
-Boot 4 caveat: most tutorials show Boot 3. Check current docs when a starter or import name doesn't match. Don't guess versions — check what start.spring.io generates. Known renames:
+Boot 4 caveat: most tutorials show Boot 3. Check current docs when a starter or import name doesn't match. Don't guess versions — check what start.spring.io generates. Versioned libraries outside the Boot BOM:
+- springdoc-openapi `3.0.3` (order-service). springdoc 3.0.x is built on Boot 4.0, 3.1 on 4.1, 3.2 on 4.2; keep it on the line that matches Boot. UI at `/swagger-ui.html`, spec at `/v3/api-docs`.
+
+Known renames:
 - Initializr `cloud-gateway` = servlet gateway → `spring-cloud-starter-gateway-server-webmvc` (`cloud-gateway-reactive` is the WebFlux one; we use WebMVC to match the other services).
 
 ## Target repo layout
@@ -176,14 +181,14 @@ Then join them into one multi-module build: root `settings.gradle` + root wrappe
 - [x] PR template: `.github/pull_request_template.md` (active once committed to `main`)
 - [x] GitHub Project board "Order Platform Sprint" (public, linked to repo), all 14 issues in Todo: https://github.com/users/Shubhrajit1pallob/projects/1
   - Daily: move issue #N to In Progress (`gh project item-edit` or web UI) → PR with `Closes #N` → merge → card goes to Done.
-- [ ] `docs/adr/0001-why-microservices.md` written (5 lines)
+- [x] `docs/adr/0001-why-microservices.md` written (drafted Dec 9, goes in the Day 2 PR)
 
 ## 14-day plan
 
 | Day | Date | Build | Done when |
 |---|---|---|---|
 | 1 | Thu Dec 3 | Order svc skeleton, Postgres in Compose | GET /orders returns from Postgres ✅ (Dec 4: 2 seeded rows, HTTP 200) |
-| 2 | Fri Dec 4 | Order CRUD, JPA, Flyway, validation, global exception handler, springdoc | Swagger lists endpoints; bad input → clean 400 |
+| 2 | Fri Dec 4 | Order CRUD, JPA, Flyway, validation, global exception handler, springdoc | Swagger lists endpoints; bad input → clean 400 ✅ (Dec 9: 4 endpoints in Swagger; 400/404/409 as ProblemDetail; PR pending) |
 | 3 | Sat Dec 5 | Auth svc: register, login, BCrypt, JWT | Login returns a signed JWT |
 | 4 | Sun Dec 6 | Gateway: routes, JWT validation, USER/ADMIN roles | No token → 401 at gateway |
 | 5 | Mon Dec 7 | Inventory svc; Order → Inventory via OpenFeign (reserve) | Placing an order reserves stock; no stock → order rejected |
