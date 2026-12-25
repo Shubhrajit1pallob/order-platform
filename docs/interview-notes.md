@@ -203,3 +203,11 @@ anything else                 500  generic message, full stack trace logged
 | cancel twice | 500 | 409 + reason |
 | unknown id | 500 | 404 |
 | `totalAmount: -5` | 400, no detail | 400 + `field: totalAmount, must be greater than 0` |
+
+### Record vs `Map` for small payloads (`GlobalExceptionHandler.FieldErrorDetail`)
+- First version built each validation error with `Map.of("field", ..., "message", ...)`. `Map.of` has no defined
+  iteration order, so the JSON came out as `{"message": ..., "field": ...}` and could differ between runs.
+- Replaced with `record FieldErrorDetail(String field, String message)`: Jackson writes record components in
+  declaration order, the compiler catches a typo'd key, and the type documents the response shape.
+- Why the handler itself isn't a record: records implicitly extend `java.lang.Record` and can't extend another
+  class (we extend `ResponseEntityExceptionHandler`), and records are for data, not behaviour.

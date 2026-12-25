@@ -1,7 +1,6 @@
 package dev.shubhrajit.orderservice;
 
 import java.util.List;
-import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -16,16 +15,27 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
- * Turns exceptions into RFC 9457 ProblemDetail JSON, so every error has one shape:
+ * Turns exceptions into RFC 9457 ProblemDetail JSON, so every error has one
+ * shape:
  * {"type", "title", "status", "detail", "instance", ...extra properties}.
  *
- * <p>Extending ResponseEntityExceptionHandler gives the same format for Spring MVC's own errors
- * (malformed JSON, wrong content type, "abc" as an id, unknown path...) without listing them here.
+ * <p>
+ * Extending ResponseEntityExceptionHandler gives the same format for Spring
+ * MVC's own errors
+ * (malformed JSON, wrong content type, "abc" as an id, unknown path...) without
+ * listing them here.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
   private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+  /**
+   * One entry of the 400 "errors" list. A record keeps the JSON order stable:
+   * field, then message.
+   */
+  record FieldErrorDetail(String field, String message) {
+  }
 
   @ExceptionHandler(OrderNotFoundException.class)
   public ProblemDetail handleNotFound(OrderNotFoundException ex) {
@@ -37,17 +47,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     return problem(HttpStatus.CONFLICT, "Invalid order state", ex.getMessage());
   }
 
-  /** @Valid failed: keep Spring's 400 body, and add which fields failed and why. */
+  /**
+   * @Valid failed: keep Spring's 400 body, and add which fields failed and why.
+   */
   @Override
   protected ResponseEntity<Object> handleMethodArgumentNotValid(
       MethodArgumentNotValidException ex,
       HttpHeaders headers,
       HttpStatusCode status,
       WebRequest request) {
-    List<Map<String, String>> errors =
-        ex.getBindingResult().getFieldErrors().stream()
-            .map(e -> Map.of("field", e.getField(), "message", String.valueOf(e.getDefaultMessage())))
-            .toList();
+    List<FieldErrorDetail> errors = ex.getBindingResult().getFieldErrors().stream()
+        .map(e -> new FieldErrorDetail(e.getField(), e.getDefaultMessage()))
+        .toList();
     ProblemDetail body = ex.getBody();
     body.setTitle("Validation failed");
     body.setDetail("Request body has " + errors.size() + " invalid field(s)");
@@ -56,7 +67,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   }
 
   /**
-   * Anything unexpected: log the full stack trace for us, return a generic 500 to the client.
+   * Anything unexpected: log the full stack trace for us, return a generic 500 to
+   * the client.
    * Never echo ex.getMessage() here; it can leak SQL, class names or data.
    */
   @ExceptionHandler(Exception.class)

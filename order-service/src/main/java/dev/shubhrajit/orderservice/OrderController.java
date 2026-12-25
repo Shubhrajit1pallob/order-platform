@@ -13,8 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /**
- * HTTP only: paths, status codes, request validation. Every decision is delegated to OrderService,
- * and errors are turned into responses by the global exception handler, so there's no try/catch here.
+ * HTTP only: paths, status codes, request validation. Every decision is
+ * delegated to OrderService,
+ * and errors are turned into responses by the global exception handler, so
+ * there's no try/catch here.
  */
 @RestController
 @RequestMapping("/orders")
@@ -36,19 +38,23 @@ public class OrderController {
     return orderService.findById(id);
   }
 
-  /** 201 Created + Location header pointing at the new order (REST convention for POST). */
+  /**
+   * 201 Created + Location header pointing at the new order (REST convention for
+   * POST).
+   */
   @PostMapping
   public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) {
     OrderResponse created = orderService.create(request);
-    URI location =
-        ServletUriComponentsBuilder.fromCurrentRequest()
-            .path("/{id}")
-            .buildAndExpand(created.id())
-            .toUri();
+    URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+        .path("/{id}")
+        .buildAndExpand(created.id())
+        .toUri();
     return ResponseEntity.created(location).body(created);
   }
 
-  /** An action, not a field update: orders are cancelled, never edited or deleted. */
+  /**
+   * An action, not a field update: orders are cancelled, never edited or deleted.
+   */
   @PostMapping("/{id}/cancel")
   public OrderResponse cancel(@PathVariable Long id) {
     return orderService.cancel(id);
